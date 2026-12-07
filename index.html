@@ -343,7 +343,7 @@ html[data-bg="ink"] .stage[data-b="2"] .caps,html[data-bg="ink"] .stage[data-b="
 }
 </style>
 
-<div id="behind"><div class="bf"><span class="by"><span><b>snip</b> is built by <a class="cr" href="http://illia.co/" target="_blank" rel="noopener"><b>Illia Strikhar</b></a>.</span></span><nav><a href="#film" id="hwBtn">How it works</a><a href="#get">Download</a><a href="#" id="nlOpen" class="nlk">Sign up for updates</a></nav></div></div>
+<div id="behind"><div class="bf"><span class="by"><span><b>snip</b> is built by <a class="cr" href="http://illia.co/" target="_blank" rel="noopener"><b>Illia Strikhar</b></a>.</span></span><nav><a href="#film" id="hwBtn">How it works</a><a href="#" data-dl="nav">Download</a><a href="#" id="nlOpen" class="nlk">Sign up for updates</a></nav></div></div>
 <div id="pagewrap"><div id="page">
 <main id="top">
 <section class="hero"><div class="col">
@@ -351,7 +351,6 @@ html[data-bg="ink"] .stage[data-b="2"] .caps,html[data-bg="ink"] .stage[data-b="
   <h1><span class="l1">Send your own</span><span class="l2"><button class="chip" id="chipA" type="button"></button> in <button class="chip" id="chipB" type="button"></button>.</span></h1>
   <p class="lead">A short webcam reaction, cut out and ready to paste.</p>
   <div class="cta"><a class="btn" href="#" data-dl="hero" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C6.9 7.3 5.4 8.2 4.6 9.6c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.1.8c1.3 0 2.1-1.2 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7 0 0-2.8-1.1-2.8-4zM14.2 5.6c.6-.8 1.1-1.8.9-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.8-1.3z"/></svg>Download for Mac</a><a class="btn ghost" href="#try" data-try>Try it in your browser <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-  <p class="osn">First time opening it on another Mac? Go to System Settings, Privacy &amp; Security, then click Open Anyway.</p>
 </div>
 </section>
 
@@ -386,7 +385,6 @@ html[data-bg="ink"] .stage[data-b="2"] .caps,html[data-bg="ink"] .stage[data-b="
   <h2>Be the face in the chat.</h2>
   <p class="lead">Download snip and send something nobody else has.</p>
   <div class="cta"><a class="btn" href="#" data-dl="footer" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C6.9 7.3 5.4 8.2 4.6 9.6c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.1.8c1.3 0 2.1-1.2 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7 0 0-2.8-1.1-2.8-4zM14.2 5.6c.6-.8 1.1-1.8.9-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.8-1.3z"/></svg>Download for Mac</a><a class="btn ghost" href="#try" data-try>Try it in your browser <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-  <p class="osn">First time opening it on another Mac? Go to System Settings, Privacy &amp; Security, then click Open Anyway.</p>
   
 </div></section>
 </main>
@@ -520,9 +518,10 @@ function snUI(root){
     if(S.cam||S.err||S.st==='result')h+='<div class="demo">'+(S.note?'<span style="color:#d6336c;flex-basis:100%">'+S.note+'</span>':'')+(S.cam?'<button type="button" data-a="cam">Use sample photo</button>':'')+(S.st==='result'||S.cam?'<span>Browsers can\'t copy GIFs, so this demo downloads. The Mac app copies straight to your clipboard, in higher quality.</span>':'<span>Demo only.</span>')+(S.err?'<span class="er">'+S.err+'</span>':'')+'</div>';
     root.innerHTML=h;
     if(S.cam)live();
-    startTick();
+    startTick();showFb();
   }
-  function renderPv(){root.querySelector('.pv').innerHTML=pv();startTick();if(S.cam)live()}
+  function showFb(){if(!S.fb||!S.cam||!stream)return;var rr=root.querySelector('.rr.cam');if(!rr||rr.querySelector('.fbv'))return;var v=document.createElement('video');v.className='fbv';v.muted=true;v.playsInline=true;v.autoplay=true;['muted','playsinline','autoplay'].forEach(function(a){v.setAttribute(a,'')});v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:3';v.srcObject=stream;rr.appendChild(v);v.play().catch(function(){})}
+  function renderPv(){root.querySelector('.pv').innerHTML=pv();startTick();if(S.cam)live();showFb()}
   var seg=null,segH=null,lmC=null,lmOk=false,lbusy=false,lraf=0,lt=null,sb=null;
   function blurDraw(x,src,W,H){var w=Math.max(8,Math.round(W/14)),h=Math.max(6,Math.round(H/14));if(!sb||sb.width!==w||sb.height!==h)sb=mk(w,h);var bx=sb.getContext('2d');bx.imageSmoothingEnabled=true;bx.drawImage(src,0,0,w,h);x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(sb,-W*.03,-H*.03,W*1.06,H*1.06);x.restore()}
   function getSeg(){return loadSeg().then(function(){if(!seg){seg=new SelfieSegmentation({locateFile:function(f){return SEG+f}});seg.setOptions({modelSelection:0});seg.onResults(function(r){if(segH)segH(r)})}return seg})}
@@ -535,7 +534,7 @@ function snUI(root){
       lraf=requestAnimationFrame(f);
       var cv=root.querySelector('canvas.lv'),W=vid.videoWidth,H=vid.videoHeight;if(!cv||!W||vid.readyState<2)return;
       if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}framed=true;
-      var x=cv.getContext('2d'),cutout=lmOk&&S.bg!=='orig';
+      var x=cv.getContext('2d'),cutout=lmOk&&S.bg!=='orig';try{
       x.save();x.clearRect(0,0,W,H);x.translate(W,0);x.scale(-1,1);
       if(!cutout)x.drawImage(vid,0,0,W,H);
       else{
@@ -544,9 +543,9 @@ function snUI(root){
         var tx=lt.getContext('2d');tx.globalCompositeOperation='copy';tx.drawImage(lmC,0,0,W,H);tx.globalCompositeOperation='source-in';tx.drawImage(vid,0,0,W,H);tx.globalCompositeOperation='source-over';
         x.drawImage(lt,0,0);
       }
-      x.restore();
+      x.restore();}catch(er){if(!S.fb){S.fb=true;S.note='Canvas drawing failed ('+(er&&er.message||er)+'). Showing plain camera view.';render()}return}
       if(seg&&!lbusy&&S.bg!=='orig'){lbusy=true;segH=function(r){if(!lmC)lmC=mk(r.segmentationMask.width||W,r.segmentationMask.height||H);var mx=lmC.getContext('2d');mx.clearRect(0,0,lmC.width,lmC.height);mx.drawImage(r.segmentationMask,0,0,lmC.width,lmC.height);if(!lmOk){lmOk=true;renderPv()}};
-        seg.send({image:vid}).then(function(){lbusy=false},function(){lbusy=false})}
+        seg.send({image:vid}).then(function(){lbusy=false},function(er){lbusy=false;if(!S.note){S.note='Background effects failed ('+(er&&er.message||er)+'). Plain camera shown.';S.fb=true;render()}})}
     })();
   }
   function loadSeg(){return new Promise(function(ok,no){if(window.SelfieSegmentation)return ok();var sc=document.createElement('script');sc.src=SEG+'selfie_segmentation.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
@@ -554,7 +553,7 @@ function snUI(root){
   function startCam(){
     S.err='';
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return fail('Camera isn\'t available in this view. Open the page in its own tab to try it.');
-    navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false}).then(function(s){stream=s;vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;['muted','playsinline','autoplay'].forEach(function(a){vid.setAttribute(a,'')});vid.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1';document.body.appendChild(vid);vid.srcObject=s;vid.play().catch(function(){});S.cam=true;S.cut=null;S.panel=false;S.st='idle';S.note='';framed=false;render();getSeg().catch(function(){S.note='Background preview could not load (it needs internet). You can still record.';render()});setTimeout(function(){if(S.cam&&!framed&&vid){S.note='Camera is on but sent no picture ('+vid.videoWidth+'x'+vid.videoHeight+', state '+vid.readyState+'). Try closing other apps using the camera, then reload.';render()}},4000)}).catch(function(){fail('Camera access was blocked. Open the page in its own tab and allow it.')});
+    navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false}).then(function(s){stream=s;vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;['muted','playsinline','autoplay'].forEach(function(a){vid.setAttribute(a,'')});vid.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1';document.body.appendChild(vid);vid.srcObject=s;vid.play().catch(function(){});S.cam=true;S.cut=null;S.panel=false;S.st='idle';S.note='';S.fb=false;framed=false;render();getSeg().catch(function(er){S.note='Background effects unavailable: cutout model failed to load. Plain camera shown.';render()});setTimeout(function(){if(S.cam&&!framed&&vid){S.note='No frames from the camera yet (video '+vid.videoWidth+'x'+vid.videoHeight+', readyState '+vid.readyState+', paused '+vid.paused+'). Showing the plain camera view instead.';S.fb=true;render()}},4000)}).catch(function(er){fail('Camera error: '+(er&&er.name||'unknown')+(er&&er.message?' – '+er.message:'')+'. Allow the camera for this site (Settings → Safari → Camera) and reload.')});
   }
   function stopCam(){clearInterval(rt);if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;if(vid&&vid.parentNode)vid.parentNode.removeChild(vid);vid=null;lmOk=false;S.cam=false;S.cut=S.raw=null;S.st='result';S.err=''}
   function record(){
@@ -837,7 +836,7 @@ function flipTo(on){
   else{fcEl.classList.add('on');go(howEl,0,-180);go(fcEl,180,0).onfinish=function(){if(tk===flipTok){howEl.classList.remove('on');pgEl.classList.remove('flipping')}}}
 }
 hwBtn.addEventListener('click',function(e){e.preventDefault();if(!wasCut){window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});return}flipTo(!flipped)});
-document.querySelector('#behind nav a[href="#get"]').addEventListener('click',function(e){if(flipped){e.preventDefault();flipTo(false)}});
+document.querySelector('#behind nav a[data-dl="nav"]').addEventListener('click',function(e){if(flipped){e.preventDefault();flipTo(false)}});
 addEventListener('keydown',function(e){if(e.key==='Escape')flipTo(false)});
 function doCut(y){
   var c=CUT,pad=60,W=c.W,H=c.H,pts=c.pts,mk=c.marks,i;
