@@ -333,9 +333,17 @@ html[data-bg="ink"] .stage[data-b="2"] .caps,html[data-bg="ink"] .stage[data-b="
 .notify{margin:34px auto 0;max-width:420px;text-align:center}.notify label{display:block;font:500 15px/1.3 var(--f);color:var(--muted);margin-bottom:10px}.notify label span{opacity:.7}
 .notify .nrow{display:flex;gap:8px}.notify input[type=email]{flex:1;min-width:0;height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(23,23,23,.16);background:#fff;font:400 15px/1 var(--f);color:var(--fg)}.notify input.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .notify button{height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--accent);color:#fff;font:500 15px/1 var(--f);cursor:pointer}.notify button:disabled{opacity:.6}.nmsg{margin:10px 0 0;min-height:1.2em;font-size:14px;color:var(--muted)}
+
+#behind .by a.cr{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;pointer-events:auto}
+@media (max-aspect-ratio:4/5){
+  @keyframes liftin{from{transform:none}to{transform:translateY(-8vh) rotate(-.4deg) scale(.74)}}
+  @keyframes flt{from{transform:translateY(-8vh) rotate(-.4deg) scale(.74)}to{transform:translateY(calc(-8vh + 9px)) rotate(.5deg) scale(.74)}}
+  #behind .bf{height:auto;min-height:20vh;flex-direction:column;justify-content:center;gap:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  #behind nav{gap:18px;font-size:15px;white-space:nowrap}#behind nav a{white-space:nowrap}
+}
 </style>
 
-<div id="behind"><div class="bf"><span class="by"><span><b>snip</b> is built by <b>Illia</b>.</span></span><nav><a href="#film" id="hwBtn">How it works</a><a href="#get">Download</a></nav></div></div>
+<div id="behind"><div class="bf"><span class="by"><span><b>snip</b> is built by <a class="cr" href="https://illia.co" target="_blank" rel="noopener"><b>Illia Strikhar</b></a>.</span></span><nav><a href="#film" id="hwBtn">How it works</a><a href="#get">Download</a><a href="#" id="nlOpen" class="nlk">Get the good gossip</a></nav></div></div>
 <div id="pagewrap"><div id="page">
 <main id="top">
 <section class="hero"><div class="col">
@@ -377,7 +385,7 @@ html[data-bg="ink"] .stage[data-b="2"] .caps,html[data-bg="ink"] .stage[data-b="
   <h2>Be the face in the chat.</h2>
   <p class="lead">Download snip and send something nobody else has.</p>
   <div class="cta"><a class="btn" href="#" data-dl="footer" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C6.9 7.3 5.4 8.2 4.6 9.6c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.1.8c1.3 0 2.1-1.2 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7 0 0-2.8-1.1-2.8-4zM14.2 5.6c.6-.8 1.1-1.8.9-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.8-1.3z"/></svg>Download for Mac</a><a class="btn ghost" href="#try" data-try>Try it in your browser <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-  <form class="notify" id="notify" novalidate><label for="nm">Get notified about new features <span>(optional)</span></label><div class="nrow"><input id="nm" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Notify me</button></div><p class="nmsg" id="nmsg" role="status"></p></form>
+  
 </div></section>
 </main>
 <div id="fc" aria-hidden="true"></div>
@@ -640,14 +648,15 @@ var snPickUI=snUI(document.getElementById('snPick'));
     // 2: pile of copies
     (function(){var W=stg2.offsetWidth;copies.forEach(function(c){var u=ez(cl((t2-c.d*.5)/.65));c.el.style.transform='translate('+(c.x*W*.55*u)+'px,'+(c.y*W*.3*u)+'px) rotate('+(c.rot*u)+'deg) scale('+(1-(1-c.s)*u)+')'})})();
     // 3: confetti, then it falls by itself
-    if(sp>.72&&!cfOn){cfOn=true;cfT0=performance.now();cfLoop()}else if(sp<.62&&cfOn){cfOn=false;cfHide()}
+    if(sp>.72&&!cfOn){cfOn=true;cfT0=performance.now();cfPlace();cfLoop()}else if(sp<.62&&cfOn){cfOn=false;cfHide()}
     m3.style.transform=cfOn?'scale(1.04)':'none'
   }
   var cfOn=false,cfT0=0,cfRaf=0;
   function cfHide(){pieces.forEach(function(p){p.el.style.opacity=0})}
+  function cfPlace(){var b=stg3.getBoundingClientRect();cf.style.cssText='position:fixed;z-index:90;left:'+(b.left+b.width/2)+'px;top:'+(b.top+b.height*.38)+'px;width:0;height:0;pointer-events:none';if(cf.parentNode!==document.body)document.body.appendChild(cf)}
   function cfLoop(){cancelAnimationFrame(cfRaf);(function f(now){if(!cfOn)return;var tau=(now-cfT0)/1000,bk=1-Math.exp(-tau*5.5);
-    pieces.forEach(function(p){var fade=tau<5.2?1:Math.max(0,1-(tau-5.2)/.9);p.el.style.opacity=fade.toFixed(2);p.el.style.transform='translate('+(p.vx*bk*.9+Math.sin(tau*3+p.rot)*16*Math.min(1,tau))+'px,'+(p.vy*bk*.9+Math.max(0,tau-.2)*p.fall*.55)+'px) rotate('+(p.rot*(bk+tau*.3))+'deg)'});
-    if(tau<6.2)cfRaf=requestAnimationFrame(f);else cfHide()})(performance.now())}
+    pieces.forEach(function(p){var fade=tau<8?1:Math.max(0,1-(tau-8)/1);p.el.style.opacity=fade.toFixed(2);p.el.style.transform='translate('+(p.vx*bk*.9+Math.sin(tau*3+p.rot)*16*Math.min(1,tau))+'px,'+(p.vy*bk*.9+Math.max(0,tau-.2)*p.fall*.24)+'px) rotate('+(p.rot*(bk+tau*.3))+'deg)'});
+    if(tau<9.2)cfRaf=requestAnimationFrame(f);else cfHide()})(performance.now())}
   var tk=0;function sched(){if(!tk)tk=requestAnimationFrame(function(){tk=0;run()})}
   addEventListener('scroll',sched,{passive:true});addEventListener('resize',sched);run();
 })();
@@ -910,14 +919,40 @@ addEventListener('scroll',cutUpdate,{passive:true});addEventListener('resize',la
 layout();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);addEventListener('load',layout);
 })();
 </script>
+
+<div id="nlm" class="nlm" role="dialog" aria-modal="true" aria-labelledby="nlt" hidden><div class="nlb"></div><div class="nls"><button type="button" class="nlx" id="nlx" aria-label="Close">&times;</button><div class="nlg" aria-hidden="true"></div><h3 id="nlt">Your download is on its way.</h3><p id="nlp">Want to hear when snip learns new tricks? One short email per feature. No spam, no sharing, unsubscribe any time.</p><form id="notify" novalidate><div class="nrow"><input id="nm" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Tell me first</button></div><p class="nmsg" id="nmsg" role="status"></p></form><button type="button" class="nlno" id="nlno">No thanks, just the app</button></div></div>
+<style>
+.nlk{font-weight:600}
+.nlm{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px}.nlm[hidden]{display:none}
+.nlb{position:absolute;inset:0;background:rgba(23,23,23,.45);backdrop-filter:blur(4px);animation:nlf .25s both}
+.nls{position:relative;width:min(420px,100%);padding:30px 26px 22px;border-radius:28px;background:#fff;box-shadow:0 40px 80px -24px rgba(0,0,0,.5);text-align:center;animation:nlp .35s cubic-bezier(.2,.9,.3,1.2) both;color:#171717;font-family:var(--f)}
+.nlg{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe27a,#f6b73c);box-shadow:0 0 0 4px #fff,0 8px 18px -6px rgba(0,0,0,.35)}
+.nls h3{font:600 24px/1.15 var(--f);margin:0 0 8px}.nls p{margin:0 0 16px;font:400 15px/1.4 var(--f);color:rgba(23,23,23,.62)}
+.nls .nrow{display:flex;gap:8px;flex-wrap:wrap}.nls input[type=email]{flex:1 1 180px;min-width:0;height:46px;padding:0 16px;border-radius:999px;border:1px solid rgba(23,23,23,.16);background:#fff;font:400 16px/1 var(--f);color:#171717}.nls input.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.nls form button{height:46px;padding:0 20px;border-radius:999px;border:0;background:#7c4dff;color:#fff;font:500 15px/1 var(--f);cursor:pointer}.nls form button:disabled{opacity:.6}
+.nlno{margin-top:12px;background:none;border:0;font:500 14px/1 var(--f);color:rgba(23,23,23,.5);cursor:pointer;padding:8px}.nlx{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:#f0f0ee;font-size:22px;line-height:1;color:#171717;cursor:pointer}
+.nmsg{margin:10px 0 0!important;min-height:1.2em;font-size:14px!important}
+@keyframes nlf{from{opacity:0}}@keyframes nlp{from{opacity:0;transform:translateY(20px) scale(.96)}}@keyframes nls{from{transform:translateY(100%)}}
+@media (max-width:640px){.nlm{align-items:end;padding:0}.nls{width:100%;border-radius:28px 28px 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom));animation:nls .35s cubic-bezier(.2,.9,.3,1) both}.nls::before{content:"";position:absolute;top:8px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:#e0e0dc}}
+</style>
 <script>
 (function(){
   var C=window.SNIP_CONFIG;
   [].forEach.call(document.querySelectorAll('[data-dl]'),function(a){a.href=C.dmg;a.addEventListener('click',function(){try{window.va('event',{name:'download_click',data:{place:a.dataset.dl}})}catch(e){}})});
-  var f=document.getElementById('notify');if(!f)return;var m=document.getElementById('nmsg');
+  var KEY='snipNl',M=document.getElementById('nlm'),f=document.getElementById('notify'),m=document.getElementById('nmsg'),last=null;
+  var T={download:["Your download is on its way.","Want to hear when snip learns new tricks? One short email per feature. No spam, no sharing, unsubscribe any time."],other:["Be first to hear about new tricks.","One short email per feature. No spam, no sharing, unsubscribe any time."]};
+  function st(){try{return localStorage.getItem(KEY)}catch(e){return null}}function sv(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+  function openM(why,force){if(!force&&st())return;if(!M.hidden)return;var t=T[why==='download'?'download':'other'];document.getElementById('nlt').textContent=t[0];document.getElementById('nlp').textContent=t[1];last=document.activeElement;M.hidden=false;document.documentElement.style.overflow='hidden';try{window.va('event',{name:'signup_open',data:{why:why}})}catch(e){}setTimeout(function(){f.email.focus()},350)}
+  function closeM(v){M.hidden=true;document.documentElement.style.overflow='';if(v&&!st())sv(v);if(last&&last.focus)try{last.focus()}catch(e){}}
+  [].forEach.call(document.querySelectorAll('[data-dl]'),function(a){a.addEventListener('click',function(){setTimeout(function(){openM('download')},1200)})});
+  setTimeout(function(){openM('time')},60000);
+  document.getElementById('nlOpen').addEventListener('click',function(e){e.preventDefault();openM('footer',true)});
+  ['nlx','nlno'].forEach(function(id){document.getElementById(id).addEventListener('click',function(){closeM('dismissed')})});
+  M.querySelector('.nlb').addEventListener('click',function(){closeM('dismissed')});
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&!M.hidden)closeM('dismissed')});
   f.addEventListener('submit',function(e){e.preventDefault();var em=f.email.value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){m.textContent='Please enter a valid email.';return}
     var b=f.querySelector('button');b.disabled=true;m.textContent='';
-    fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,website:f.website.value,source:'web'})}).then(function(r){if(!r.ok)throw 0;m.textContent="Thanks, you're on the list.";f.email.value='';try{window.va('event',{name:'signup',data:{source:'web'}})}catch(e){}}).catch(function(){m.textContent='Something went wrong. Try again?'}).then(function(){b.disabled=false})});
+    fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,website:f.website.value,source:'web'})}).then(function(r){if(!r.ok)throw 0;m.textContent="You're in. We'll be brief.";sv('subscribed');f.email.value='';try{window.va('event',{name:'signup',data:{source:'web'}})}catch(e){}setTimeout(function(){closeM()},1600)}).catch(function(){m.textContent='Something went wrong. Try again?'}).then(function(){b.disabled=false})});
 })();
 </script>
 </body></html>
