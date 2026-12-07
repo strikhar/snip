@@ -4,7 +4,7 @@
 <meta name="description" content="snip is a Mac menu-bar app that records a short webcam reaction, cuts out the background, and gives you a sticker, GIF or emoji ready to paste.">
 <script>
 /* One place to change: the GitHub Release .dmg (counts installs via release download counts). */
-window.SNIP_CONFIG={dmg:"https://github.com/strikhar/snip/releases/latest/download/snip.dmg"};
+window.SNIP_CONFIG={released:false,dmg:"https://github.com/strikhar/snip/releases/latest/download/snip.dmg"};
 window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -515,7 +515,7 @@ function snUI(root){
     else if(S.st==='proc')h+='<div class="bar gl"><button type="button" class="pb" disabled>Cutting out…</button></div>';
     else if(S.st==='copied')h+='<div class="bar gl"><span class="pb done">'+SI.check+'Copied to clipboard</span></div>';
     else h+='<div class="bar gl"><button type="button" class="ib" data-a="idle" aria-label="Retake">'+SI.undo+'</button><button type="button" class="pb" data-a="save"><svg class="dli" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7M5 7l3 3 3-3M3 12.5h10"/></svg>Download</button>'+dots+x+'</div>';
-    if(S.cam||S.err||S.st==='result')h+='<div class="demo">'+(S.cam?'<button type="button" data-a="cam">Use sample photo</button>':'')+(S.st==='result'||S.cam?'<span>Browsers can\'t copy GIFs, so this demo downloads. The Mac app copies straight to your clipboard, in higher quality.</span>':'<span>Demo only.</span>')+(S.err?'<span class="er">'+S.err+'</span>':'')+'</div>';
+    if(S.cam||S.err||S.st==='result')h+='<div class="demo">'+(S.note?'<span style="color:#d6336c;flex-basis:100%">'+S.note+'</span>':'')+(S.cam?'<button type="button" data-a="cam">Use sample photo</button>':'')+(S.st==='result'||S.cam?'<span>Browsers can\'t copy GIFs, so this demo downloads. The Mac app copies straight to your clipboard, in higher quality.</span>':'<span>Demo only.</span>')+(S.err?'<span class="er">'+S.err+'</span>':'')+'</div>';
     root.innerHTML=h;
     if(S.cam)live();
     startTick();
@@ -525,14 +525,14 @@ function snUI(root){
   function blurDraw(x,src,W,H){var w=Math.max(8,Math.round(W/14)),h=Math.max(6,Math.round(H/14));if(!sb||sb.width!==w||sb.height!==h)sb=mk(w,h);var bx=sb.getContext('2d');bx.imageSmoothingEnabled=true;bx.drawImage(src,0,0,w,h);x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(sb,-W*.03,-H*.03,W*1.06,H*1.06);x.restore()}
   function getSeg(){return loadSeg().then(function(){if(!seg){seg=new SelfieSegmentation({locateFile:function(f){return SEG+f}});seg.setOptions({modelSelection:0});seg.onResults(function(r){if(segH)segH(r)})}return seg})}
   function segIdle(){return new Promise(function(ok){(function w(){lbusy?setTimeout(w,30):ok()})()})}
-  function liveOn(){return S.cam&&vid&&(S.st==='idle'||S.st==='count'||S.st==='rec')}
+  var framed=false;function liveOn(){return S.cam&&vid&&(S.st==='idle'||S.st==='count'||S.st==='rec')}
   function live(){
     if(lraf)return;
     (function f(){
       if(!liveOn()){lraf=0;return}
       lraf=requestAnimationFrame(f);
       var cv=root.querySelector('canvas.lv'),W=vid.videoWidth,H=vid.videoHeight;if(!cv||!W||vid.readyState<2)return;
-      if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+      if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}framed=true;
       var x=cv.getContext('2d'),cutout=lmOk&&S.bg!=='orig';
       x.save();x.clearRect(0,0,W,H);x.translate(W,0);x.scale(-1,1);
       if(!cutout)x.drawImage(vid,0,0,W,H);
@@ -552,7 +552,7 @@ function snUI(root){
   function startCam(){
     S.err='';
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return fail('Camera isn\'t available in this view. Open the page in its own tab to try it.');
-    navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false}).then(function(s){stream=s;vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;['muted','playsinline','autoplay'].forEach(function(a){vid.setAttribute(a,'')});vid.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1';document.body.appendChild(vid);vid.srcObject=s;vid.play().catch(function(){});S.cam=true;S.cut=null;S.panel=false;S.st='idle';render();getSeg().catch(function(){})}).catch(function(){fail('Camera access was blocked. Open the page in its own tab and allow it.')});
+    navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false}).then(function(s){stream=s;vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.autoplay=true;['muted','playsinline','autoplay'].forEach(function(a){vid.setAttribute(a,'')});vid.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1';document.body.appendChild(vid);vid.srcObject=s;vid.play().catch(function(){});S.cam=true;S.cut=null;S.panel=false;S.st='idle';S.note='';framed=false;render();getSeg().catch(function(){S.note='Background preview could not load (it needs internet). You can still record.';render()});setTimeout(function(){if(S.cam&&!framed&&vid){S.note='Camera is on but sent no picture ('+vid.videoWidth+'x'+vid.videoHeight+', state '+vid.readyState+'). Try closing other apps using the camera, then reload.';render()}},4000)}).catch(function(){fail('Camera access was blocked. Open the page in its own tab and allow it.')});
   }
   function stopCam(){clearInterval(rt);if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;if(vid&&vid.parentNode)vid.parentNode.removeChild(vid);vid=null;lmOk=false;S.cam=false;S.cut=S.raw=null;S.st='result';S.err=''}
   function record(){
@@ -945,7 +945,7 @@ layout();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layou
 })();
 </script>
 
-<div id="nlm" class="nlm" role="dialog" aria-modal="true" aria-labelledby="nlt" hidden><div class="nlb"></div><div class="nls"><button type="button" class="nlx" id="nlx" aria-label="Close">&times;</button><div class="nlg" aria-hidden="true"></div><h3 id="nlt">Your download is on its way.</h3><p id="nlp">Want to hear when snip learns new tricks? One short email per feature. No spam, no sharing, unsubscribe any time.</p><form id="notify" novalidate><div class="nrow"><input id="nm" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Tell me first</button></div><p class="nmsg" id="nmsg" role="status"></p></form><button type="button" class="nlno" id="nlno">No thanks, just the app</button></div></div>
+<div id="nlm" class="nlm" role="dialog" aria-modal="true" aria-labelledby="nlt" hidden><div class="nlb"></div><div class="nls"><button type="button" class="nlx" id="nlx" aria-label="Close">&times;</button><div class="nlg" aria-hidden="true"></div><h3 id="nlt">Your download is on its way.</h3><p id="nlp">Want to hear when snip learns new tricks? One short email per feature. No spam, no sharing, unsubscribe any time.</p><form id="notify" novalidate><div class="nrow"><input id="nm" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" required><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Notify me</button></div><p class="nmsg" id="nmsg" role="status"></p></form><button type="button" class="nlno" id="nlno">No thanks</button></div></div>
 <style>
 .nlk{font-weight:600}
 .nlm{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px}.nlm[hidden]{display:none}
@@ -963,13 +963,13 @@ layout();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layou
 <script>
 (function(){
   var C=window.SNIP_CONFIG;
-  [].forEach.call(document.querySelectorAll('[data-dl]'),function(a){a.href=C.dmg;a.addEventListener('click',function(){try{window.va('event',{name:'download_click',data:{place:a.dataset.dl}})}catch(e){}})});
+  [].forEach.call(document.querySelectorAll('[data-dl]'),function(a){a.href=C.released?C.dmg:'#';a.addEventListener('click',function(e){try{window.va('event',{name:C.released?'download_click':'download_soon',data:{place:a.dataset.dl}})}catch(x){}if(!C.released){e.preventDefault();openM('soon',true)}})});
   var KEY='snipNl',M=document.getElementById('nlm'),f=document.getElementById('notify'),m=document.getElementById('nmsg'),last=null;
-  var T={download:["Your download is on its way.","Want to hear when snip learns new tricks? One short email per feature. No spam, no sharing, unsubscribe any time."],other:["Be first to hear about new tricks.","One short email per feature. No spam, no sharing, unsubscribe any time."]};
+  var T={soon:["snip for Mac is almost ready.","The app isn't out quite yet. Leave your email and we'll tell you the moment it is."],download:["Thanks for downloading snip.","Want an email when there's a new version or feature? No spam, unsubscribe any time."],other:["Get snip updates.","New features and new versions, by email. No spam, unsubscribe any time."]};
   function st(){try{return localStorage.getItem(KEY)}catch(e){return null}}function sv(v){try{localStorage.setItem(KEY,v)}catch(e){}}
-  function openM(why,force){if(!force&&st())return;if(!M.hidden)return;var t=T[why==='download'?'download':'other'];document.getElementById('nlt').textContent=t[0];document.getElementById('nlp').textContent=t[1];last=document.activeElement;M.hidden=false;document.documentElement.style.overflow='hidden';try{window.va('event',{name:'signup_open',data:{why:why}})}catch(e){}setTimeout(function(){f.email.focus()},350)}
+  function openM(why,force){if(!force&&st())return;if(!M.hidden)return;var t=T[why==='download'||why==='soon'?why:'other'];document.getElementById('nlt').textContent=t[0];document.getElementById('nlp').textContent=t[1];last=document.activeElement;M.hidden=false;document.documentElement.style.overflow='hidden';try{window.va('event',{name:'signup_open',data:{why:why}})}catch(e){}setTimeout(function(){f.email.focus()},350)}
   function closeM(v){M.hidden=true;document.documentElement.style.overflow='';if(v&&!st())sv(v);if(last&&last.focus)try{last.focus()}catch(e){}}
-  [].forEach.call(document.querySelectorAll('[data-dl]'),function(a){a.addEventListener('click',function(){setTimeout(function(){openM('download')},1200)})});
+  if(C.released)[].forEach.call(document.querySelectorAll('[data-dl]'),function(a){a.addEventListener('click',function(){setTimeout(function(){openM('download')},1200)})});
   setTimeout(function(){openM('time')},60000);
   document.getElementById('nlOpen').addEventListener('click',function(e){e.preventDefault();openM('footer',true)});
   ['nlx','nlno'].forEach(function(id){document.getElementById(id).addEventListener('click',function(){closeM('dismissed')})});
