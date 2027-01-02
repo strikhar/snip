@@ -99,6 +99,7 @@ h2{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.3;text-align:center}
 .caps{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 76px);z-index:5;display:grid}
 .cap{grid-area:1/1;opacity:0;transform:translateY(14px);transition:.9s ease;text-align:center;padding:0 var(--gut)}
 .cap.on{opacity:1;transform:none}.caps .cap:nth-child(2){margin-top:-3.5vh}.cap{pointer-events:none}.cap .camlnk{pointer-events:auto;position:relative;z-index:6}
+.who{display:flex;gap:8px;justify-content:center;margin-top:14px;pointer-events:auto;position:relative;z-index:6}.who button{width:38px;height:38px;border-radius:50%;padding:0;border:2px solid transparent;background:none;cursor:pointer;opacity:.6;transition:.2s}.who button.on,.who button:hover{opacity:1;border-color:var(--accent)}.who img{width:100%;height:100%;border-radius:50%;display:block}
 .cap h3{font-size:clamp(1.8rem,4.4vw,3rem);line-height:1.2;font-weight:500;max-width:900px;margin:0 auto}.cap p{margin-top:10px;opacity:.6;font-size:18px}.cap p .camlnk{background:none;border:0;padding:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:1}.cap p:has(.camlnk){opacity:1;color:var(--muted)}
 .stage[data-b="2"] .caps,.stage[data-b="3"] .caps{color:var(--fg)}
 .prog{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);display:flex;gap:6px;z-index:6}
@@ -389,7 +390,7 @@ html[data-bg="ink"] .stage[data-b="2"] .caps,html[data-bg="ink"] .stage[data-b="
     <div class="glass" id="glass"></div><svg class="cracks" id="cracks" aria-hidden="true"></svg>
     <div class="caps">
       <div class="cap"><h3 class="hl"><span class="l1">Go from <span class="wd bad" id="wL"></span></span><span class="l2">To <span class="wd good" id="wR"></span></span></h3></div>
-      <div class="cap"><h3>Go on, play with it.</h3><p>Or <button type="button" class="camlnk" id="camLnk">try it with your camera</button>.</p></div>
+      <div class="cap"><h3>Go on, play with it.</h3><p>Or <button type="button" class="camlnk" id="camLnk">try it with your camera</button>.</p><div class="who" id="who"></div></div>
     </div>
   </div>
 </section>
@@ -485,7 +486,7 @@ var SI={
 };
 var COLS=['#ffd24d','#ff8f7d','#7ddba0','#78c3ff','#b9a2ff','#ffffff','#222222'];
 function snUI(root){
-  var S={st:'result',panel:true,f:'sticker',bg:'none',shape:'circle',sc:{},col:null,n:3,cam:false,raw:null,cut:null,bb:null,cache:{},err:'',t:0},WHO=2,tm=null,stream=null,vid=null,ft=null,fi=0,rt=null,SEG='https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/',SW=['#ffd36a','#f29a85','#8fe0a8','#8cc3ff','#b5a3ff','#ffffff','#1e1e22'],MAX=4000,FD=70;
+  var S={st:'result',panel:true,f:'sticker',bg:'none',shape:'circle',sc:{},col:null,n:3,cam:false,raw:null,cut:null,bb:null,cache:{},err:'',t:0},WHO=5,tm=null,stream=null,vid=null,ft=null,fi=0,rt=null,SEG='https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/',DP=PHOTOS.concat(['ph/m1.png','ph/m2.png','ph/m3.png']),DH=HEADS.concat(['ph/h1.png','ph/h2.png','ph/h3.png']),SW=['#ffd36a','#f29a85','#8fe0a8','#8cc3ff','#b5a3ff','#ffffff','#1e1e22'],MAX=4000,FD=70;
   var GRAD='linear-gradient(160deg,#aab2cc,#8d97b8)';
   function haveCut(){return S.cam&&S.cut&&S.cut.length}
   function mk(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -529,7 +530,7 @@ function snUI(root){
   function sampleUrl(){
     var f=S.f,bg=S.bg,col=S.col,shape=S.shape,key=f+'|'+bg+'|'+(col||'')+'|'+shape,v=S.sc[key];
     if(typeof v==='string')return v;if(v)return null;S.sc[key]=1;
-    loadImg(PHOTOS[WHO]).then(function(im){var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,side=Math.min(w,h),em=f==='emoji';
+    loadImg(DP[WHO]).then(function(im){var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,side=Math.min(w,h),em=f==='emoji';
       S.sc[key]=popDraw({f:f,bg:bg,col:col,shape:shape,frame:null,cut:im,cx:em?(w-side)/2:0,cy:0,cw:em?side:w,ch:em?side:h}).toDataURL('image/png');renderPv()}).catch(function(){});
     return null;
   }
@@ -553,7 +554,7 @@ function snUI(root){
   function bgOf(){var c=S.col;return S.bg==='col'&&c?c:S.bg==='blur'?GRAD:S.bg==='orig'?'linear-gradient(160deg,#cdb99b,#8c99a6)':'transparent'}
   function pv(){
     if(S.cam&&(S.st==='idle'||S.st==='count'||S.st==='rec'||S.st==='proc'))return '<span class="rr cam'+(S.st==='rec'?' rec':'')+(S.bg==='none'&&lmOk?' nb':'')+'" style="background:'+(S.bg==='col'&&S.col?S.col:S.bg==='none'&&lmOk?'transparent':'#555')+'"><canvas class="lv"></canvas>'+(S.st==='count'?'<span class="cd">'+S.n+'</span>':S.st==='proc'?'<span class="cd sm">Cutting you out…</span>':'')+'</span>';
-    if(S.st==='idle'||S.st==='count')return '<span class="rr cam" style="background:'+GRAD+'"><img src="'+PHOTOS[WHO]+'" alt="">'+(S.st==='count'?'<span class="cd">'+S.n+'</span>':'')+'</span>';
+    if(S.st==='idle'||S.st==='count')return '<span class="rr cam" style="background:'+GRAD+'"><img src="'+DP[WHO]+'" alt="">'+(S.st==='count'?'<span class="cd">'+S.n+'</span>':'')+'</span>';
     var f=S.f,c=S.col,nb=S.bg==='none'?' nb':'';
     if(haveCut()){
       if(popMode())return ppHtml(compose()[0]);
@@ -564,9 +565,9 @@ function snUI(root){
     }
     if(popMode()){var su=sampleUrl();if(su)return ppHtml(su)}
     var bgc=S.bg==='col'&&c?c:S.bg==='blur'?GRAD:S.bg==='orig'?'linear-gradient(160deg,#cdb99b,#8c99a6)':'transparent';
-    if(f==='emoji')return '<span class="ci'+nb+'" style="background:'+bgc+'"><img src="'+HEADS[WHO]+'" alt=""></span>';
-    if(f==='sticker')return '<span class="st" style="--oc:'+(c&&S.bg==='col'?c:'#fff')+'"><img src="'+PHOTOS[WHO]+'" alt=""></span>';
-    return '<span class="rr'+(f==='gif'?' gf':'')+nb+'" style="background:'+bgc+'"><img src="'+PHOTOS[WHO]+'" alt=""></span>';
+    if(f==='emoji')return '<span class="ci'+nb+'" style="background:'+bgc+'"><img src="'+DH[WHO]+'" alt=""></span>';
+    if(f==='sticker')return '<span class="st" style="--oc:'+(c&&S.bg==='col'?c:'#fff')+'"><img src="'+DP[WHO]+'" alt=""></span>';
+    return '<span class="rr'+(f==='gif'?' gf':'')+nb+'" style="background:'+bgc+'"><img src="'+DP[WHO]+'" alt=""></span>';
   }
   function chips(arr,key){return arr.map(function(a){var on=key==='f'?S.f===a[0]:key==='shape'?S.shape===a[0]:S.bg===a[0];return '<button type="button" class="cp'+(on?' on':'')+'" data-k="'+key+'" data-v="'+a[0]+'">'+SI[a[2]||a[0]]+a[1]+'</button>'}).join('')}
   function startTick(){
@@ -694,7 +695,7 @@ function snUI(root){
     var html=gp.then(function(g){return(g?blobURL(g):Promise.resolve(d)).then(function(u){return new Blob(['<img src="'+u+'">'],{type:'text/html'})})});
     navigator.clipboard.write([new ClipboardItem({'image/png':png,'text/html':html})]).catch(function(){png.then(function(b){return navigator.clipboard.write([new ClipboardItem({'image/png':b})])}).catch(function(){})});
   }
-  function saveGif(){if(!haveCut()){fetch(PHOTOS[WHO]).then(function(r){return r.blob()}).then(function(b){saveBlob(b,'snip.png')}).catch(function(){});return}makeGif().then(function(b){saveBlob(b,'snip.gif')}).catch(function(){S.err='Couldn\'t build the GIF. Check your connection and try again.';render()})}
+  function saveGif(){if(!haveCut()){fetch(DP[WHO]).then(function(r){return r.blob()}).then(function(b){saveBlob(b,'snip.png')}).catch(function(){});return}makeGif().then(function(b){saveBlob(b,'snip.gif')}).catch(function(){S.err='Couldn\'t build the GIF. Check your connection and try again.';render()})}
   root.addEventListener('input',function(e){if(e.target.type==='color'){S.bg='col';S.col=e.target.value;renderPv()}});
   root.addEventListener('change',function(e){if(e.target.type==='color'){S.bg='col';S.col=e.target.value;render()}});
   root.addEventListener('click',function(e){
@@ -715,7 +716,7 @@ function snUI(root){
     render();
   });
   render();
-  return {cam:function(){if(!S.cam)startCam()}};
+  return {cam:function(){if(!S.cam)startCam()},who:function(i){WHO=i;S.sc={};S.cache={};if(S.st==='result'||S.st==='idle')render();else render()},faces:function(){return DH}};
 }
 var snPickUI=snUI(document.getElementById('snPick'));
 
@@ -762,6 +763,7 @@ var snPickUI=snUI(document.getElementById('snPick'));
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){show(e.target);io.unobserve(e.target)}})},{threshold:.15,rootMargin:'0px 0px -6% 0px'});els.forEach(function(el){io.observe(el)})}else els.forEach(show);
 })();
 [].forEach.call(document.querySelectorAll('[data-try]'),function(l){l.addEventListener('click',function(e){e.preventDefault();var f=document.querySelector('.film');window.snipJumpToPlay();setTimeout(function(){snPickUI.cam()},700)})});
+(function(){var w=document.getElementById('who'),F=snPickUI.faces(),o=[5,6,7,0,1,2,3,4];w.innerHTML=o.map(function(i){return '<button type="button" data-i="'+i+'"'+(i===5?' class="on"':'')+'><img src="'+F[i]+'" alt=""></button>'}).join('');w.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;[].forEach.call(w.children,function(x){x.classList.remove('on')});b.classList.add('on');snPickUI.who(+b.dataset.i)})})();
 document.getElementById('camLnk').addEventListener('click',function(){snPickUI.cam()});
 
 // rotating chips in the headline (one slot per tick, A then B; pauses when hidden or for reduced motion)
